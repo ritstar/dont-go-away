@@ -55,13 +55,14 @@ class MouseMover:
                     offset_y = random.choice([-1, 1])
 
                 # Move and move back to avoid actually displacing cursor too much
+                # Move and move back to avoid actually displacing cursor too much
                 pyautogui.moveRel(offset_x, offset_y)
-                time.sleep(0.1)
+                time.sleep(0.5) # Wait longer to ensure OS registers the move
                 pyautogui.moveRel(-offset_x, -offset_y)
 
                 # Wait for 60 seconds or until stopped/interrupted
                 # Check every 1 second to be responsive to stop command
-                for _ in range(30): # Move every 30 seconds
+                for _ in range(10): # Move every 10 seconds
                     if self.stop_event.is_set() or not self.running:
                         break
                     time.sleep(1)
@@ -73,8 +74,8 @@ class MouseMover:
         system = platform.system()
         if system == "Darwin": # macOS
             try:
-                # preventing system sleep
-                self.keep_awake_process = subprocess.Popen(['caffeinate', '-d', '-w', str(subprocess.os.getpid())])
+                # preventing system sleep (display, idle, disk)
+                self.keep_awake_process = subprocess.Popen(['caffeinate', '-d', '-i', '-m', '-w', str(subprocess.os.getpid())])
             except Exception as e:
                 print(f"Failed to enable keep awake on macOS: {e}")
         elif system == "Windows":
